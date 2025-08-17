@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - TenantTools{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Insurance Management Dashboard</h1>
+        <p class="mt-1 text-sm text-gray-600">Manage tenant insurance certificates and track coverage.</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-blue-600 rounded-lg shadow p-6 text-white">
+            <div class="flex items-center">
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium">Tenants This Month</h3>
+                    <p class="text-3xl font-bold mt-2">{{ tenants_this_month }}</p>
+                </div>
+                <div class="ml-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-yellow-500 rounded-lg shadow p-6 text-white">
+            <div class="flex items-center">
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium">Expiring Insurance</h3>
+                    <p class="text-3xl font-bold mt-2">{{ expiring_insurance|length }}</p>
+                </div>
+                <div class="ml-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-red-600 rounded-lg shadow p-6 text-white">
+            <div class="flex items-center">
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium">Needs Verification</h3>
+                    <p class="text-3xl font-bold mt-2">{{ unverified_insurance|length }}</p>
+                </div>
+                <div class="ml-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-green-600 rounded-lg shadow p-6 text-white">
+            <div class="flex items-center">
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium">Quick Actions</h3>
+                    <div class="mt-3">
+                        <a href="{% url 'add_tenant' %}" class="inline-flex items-center px-3 py-2 border border-white text-sm leading-4 font-medium rounded-md text-green-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white">
+                            Add Tenant
+                        </a>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Unverified Insurance Documents -->
+        <div class="lg:col-span-2">
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Documents Needing Verification</h3>
+                        <a href="{% url 'unverified_insurance' %}" class="text-sm text-blue-600 hover:text-blue-800">View All</a>
+                    </div>
+                </div>
+                <div class="px-6 py-4">
+                    {% if unverified_insurance %}
+                        <div class="space-y-4">
+                            {% for doc in unverified_insurance %}
+                            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2">
+                                            <h4 class="text-sm font-medium text-gray-900">{{ doc.tenant.first_name }} {{ doc.tenant.last_name }}</h4>
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                Needs Verification
+                                            </span>
+                                        </div>
+                                        <p class="text-sm text-gray-500">{{ doc.insurance_company }} - {{ doc.policy_number }}</p>
+                                        <p class="text-sm text-gray-500">Uploaded: {{ doc.created_at|date:"M d, Y" }}</p>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <a href="{% url 'view_insurance_document' doc.id %}" 
+                                           class="text-blue-600 hover:text-blue-900 text-sm">View</a>
+                                        <a href="{% url 'verify_insurance' doc.id %}" 
+                                           class="text-green-600 hover:text-green-900 text-sm font-medium">Verify</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500">No documents need verification.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Insurance Expiring Soon -->
+        <div>
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Expiring Soon</h3>
+                        <a href="{% url 'expiring_policies' %}" class="text-sm text-yellow-600 hover:text-yellow-800">View All</a>
+                    </div>
+                </div>
+                <div class="px-6 py-4">
+                    {% if expiring_insurance %}
+                        <div class="space-y-4">
+                            {% for doc in expiring_insurance %}
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="font-medium text-gray-900">{{ doc.tenant.first_name }} {{ doc.tenant.last_name }}</div>
+                                <div class="text-sm text-gray-500">{{ doc.insurance_company }}</div>
+                                <div class="text-sm text-red-600 font-medium">Expires: {{ doc.expiration_date|date:"M d, Y" }}</div>
+                                <div class="mt-2">
+                                    <a href="{% url 'create_insurance_request' doc.tenant.id %}" 
+                                       class="text-xs text-blue-600 hover:text-blue-800">Request Renewal</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500">No insurance policies expiring in the next 30 days.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tenants -->
+    {% if recent_tenants %}
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Tenants</h3>
+            </div>
+            <div class="px-6 py-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for tenant in recent_tenants %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+                        <div class="flex items-center space-x-3">
+                            <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                <span class="text-xs font-medium text-blue-600">
+                                    {{ tenant.first_name.0 }}{{ tenant.last_name.0 }}
+                                </span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-sm font-medium text-gray-900">{{ tenant.first_name }} {{ tenant.last_name }}</h4>
+                                <p class="text-sm text-gray-500">{{ tenant.email }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex justify-between items-center">
+                            <span class="text-xs text-gray-500">{{ tenant.created_at|date:"M d" }}</span>
+                            <div class="flex space-x-2">
+                                <a href="{% url 'tenant_detail' tenant.id %}" 
+                                   class="text-xs text-blue-600 hover:text-blue-800">View</a>
+                                <a href="{% url 'create_insurance_request' tenant.id %}" 
+                                   class="text-xs text-green-600 hover:text-green-800">Request Insurance</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

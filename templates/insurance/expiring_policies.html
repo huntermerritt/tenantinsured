@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Expiring Insurance Policies - TenantTools{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Expiring Insurance Policies</h1>
+            <p class="mt-1 text-sm text-gray-600">Policies expiring within the next 30 days that need attention.</p>
+        </div>
+        <a href="{% url 'insurance_list' %}" 
+           class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            All Insurance
+        </a>
+    </div>
+
+    <!-- Alert Banner -->
+    {% if documents %}
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-yellow-800">
+                        Action Required
+                    </h3>
+                    <div class="mt-2 text-sm text-yellow-700">
+                        <p>You have {{ documents|length }} insurance polic{{ documents|length|pluralize:"y,ies" }} expiring soon. Contact your tenants to ensure they renew their coverage.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Expiring Policies List -->
+    <div class="bg-white shadow rounded-lg">
+        {% if documents %}
+            <div class="overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Insurance Company</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Policy Details</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expires</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Days Left</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for document in documents %}
+                        {% load static %}
+                        <tr class="{% if document.is_expired %}bg-red-50{% elif document.expires_soon %}bg-yellow-50{% endif %} hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 flex-shrink-0">
+                                        <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                            <span class="text-sm font-medium text-blue-600">
+                                                {{ document.tenant.first_name.0 }}{{ document.tenant.last_name.0 }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">
+                                            {{ document.tenant.first_name }} {{ document.tenant.last_name }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">{{ document.tenant.email }}</div>
+                                        {% if document.tenant.phone %}
+                                            <div class="text-sm text-gray-500">{{ document.tenant.phone }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ document.insurance_company }}</div>
+                                <div class="text-sm text-gray-500">{{ document.policy_type }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Policy #{{ document.policy_number }}</div>
+                                <div class="text-sm text-gray-500">Coverage: ${{ document.coverage_amount|floatformat:0 }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm {% if document.is_expired %}text-red-600 font-medium{% elif document.expires_soon %}text-yellow-600 font-medium{% else %}text-gray-900{% endif %}">
+                                    {{ document.expiration_date|date:"M d, Y" }}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if document.is_expired %}
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                        Expired
+                                    </span>
+                                {% else %}
+                                    {% load static %}
+                                    {% with days_left=document.expiration_date|timeuntil %}
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {% if days_left|slice:':1' == '0' %}bg-red-100 text-red-800{% elif days_left|slice:':1' <= '7' %}bg-orange-100 text-orange-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                            {{ days_left|slice:':2' }} days
+                                        </span>
+                                    {% endwith %}
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                {% if document.document_file %}
+                                    <a href="{% url 'view_insurance_document' document.id %}" 
+                                       class="text-blue-600 hover:text-blue-900">View Document</a>
+                                {% endif %}
+                                <a href="{% url 'tenant_detail' document.tenant.id %}" 
+                                   class="text-gray-600 hover:text-gray-900">View Tenant</a>
+                                <a href="{% url 'create_insurance_request' document.tenant.id %}" 
+                                   class="text-green-600 hover:text-green-900">Request Renewal</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100">
+                    <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">All Good!</h3>
+                <p class="mt-2 text-sm text-gray-500">
+                    No insurance policies are expiring in the next 30 days.
+                </p>
+                <div class="mt-6">
+                    <a href="{% url 'insurance_list' %}" 
+                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        View All Insurance
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    {% if documents %}
+        <div class="bg-gray-50 rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-lg p-4 border border-gray-200">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Send Renewal Reminders</h4>
+                    <p class="text-sm text-gray-500 mb-3">Contact tenants with expiring policies to request renewal documents.</p>
+                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Email All Tenants
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-gray-200">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Export Report</h4>
+                    <p class="text-sm text-gray-500 mb-3">Download a list of expiring policies for your records.</p>
+                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Download CSV
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-gray-200">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Set Alerts</h4>
+                    <p class="text-sm text-gray-500 mb-3">Get notified when policies are about to expire.</p>
+                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Configure Alerts
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

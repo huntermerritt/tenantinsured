@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Insurance - {{ document.tenant.first_name }} {{ document.tenant.last_name }} - TenantTools{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Document Viewer -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Insurance Document</h2>
+                <p class="text-sm text-gray-600">{{ document.tenant.first_name }} {{ document.tenant.last_name }} - {{ document.insurance_company }}</p>
+            </div>
+            <div class="px-6 py-4">
+                {% if document.document_file %}
+                    <div class="border border-gray-300 rounded-lg overflow-hidden">
+                        {% if document.document_type == 'pdf' %}
+                            <iframe src="{% url 'view_insurance_document' document.id %}" 
+                                    class="w-full h-96" 
+                                    title="Insurance Document">
+                            </iframe>
+                        {% else %}
+                            <img src="{% url 'view_insurance_document' document.id %}" 
+                                 alt="Insurance Document" 
+                                 class="w-full h-auto max-h-96 object-contain">
+                        {% endif %}
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'view_insurance_document' document.id %}" 
+                           target="_blank"
+                           class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                            Open in New Tab
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p class="mt-2 text-sm text-gray-500">No document uploaded yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Verification Panel -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Verification & Editing</h2>
+                <p class="text-sm text-gray-600">Review, edit, and verify the insurance information</p>
+            </div>
+            <div class="px-6 py-4">
+                <!-- Editable Document Information -->
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <div class="mb-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Document Information</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="{{ form.policy_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Policy Number
+                                </label>
+                                {{ form.policy_number }}
+                            </div>
+                            
+                            <div>
+                                <label for="{{ form.insurance_company.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Insurance Company
+                                </label>
+                                {{ form.insurance_company }}
+                            </div>
+                            
+                            <div>
+                                <label for="{{ form.policy_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Policy Type
+                                </label>
+                                {{ form.policy_type }}
+                            </div>
+                            
+                            <div>
+                                <label for="{{ form.coverage_amount.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Coverage Amount ($)
+                                </label>
+                                {{ form.coverage_amount }}
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="{{ form.effective_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                        Effective Date
+                                    </label>
+                                    {{ form.effective_date }}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.expiration_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                        Expiration Date
+                                    </label>
+                                    {{ form.expiration_date }}
+                                    {% if document.is_expired %}
+                                        <p class="text-xs text-red-500 mt-1">This policy is expired</p>
+                                    {% elif document.expires_soon %}
+                                        <p class="text-xs text-yellow-500 mt-1">This policy expires soon</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Update Button -->
+                        <div class="mt-4">
+                            <button type="submit" name="update_document" 
+                                    class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Update Information
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if document.notes %}
+                    <div class="mb-6">
+                        <h4 class="text-sm font-medium text-gray-900 mb-2">Tenant Notes</h4>
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <p class="text-sm text-gray-900">{{ document.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Verification Notes -->
+                    <div>
+                        <label for="verification_notes" class="block text-sm font-medium text-gray-700 mb-2">
+                            Verification Notes
+                        </label>
+                        <textarea name="verification_notes" id="verification_notes" rows="4"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  placeholder="Add any notes about the verification process, issues found, or additional information...">{{ document.verification_notes|default:'' }}</textarea>
+                        <p class="mt-1 text-sm text-gray-500">These notes will be saved with the verification record.</p>
+                    </div>
+
+                    <!-- Verification Actions -->
+                    <div class="border-t border-gray-200 pt-6">
+                        <h4 class="text-sm font-medium text-gray-900 mb-4">Verification Decision</h4>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button type="submit" name="verify_action" value="verify"
+                                    class="flex-1 px-4 py-2 bg-green-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Verify & Approve
+                            </button>
+                            <button type="submit" name="verify_action" value="reject"
+                                    class="flex-1 px-4 py-2 bg-red-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-6">
+                        <div class="flex justify-between">
+                            <a href="{% url 'unverified_insurance' %}" 
+                               class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                                </svg>
+                                Back to Verification Queue
+                            </a>
+                            
+                            <!-- Delete Button -->
+                            <button type="button" onclick="confirmDelete()" 
+                                    class="inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                Delete Document
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mt-3">Delete Insurance Document</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500">
+                    Are you sure you want to delete this insurance document? This action cannot be undone.
+                </p>
+            </div>
+            <div class="flex gap-4 mt-4">
+                <button onclick="hideDeleteModal()" 
+                        class="px-4 py-2 bg-gray-300 text-gray-800 text-base font-medium rounded-md shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    Cancel
+                </button>
+                <form method="post" action="{% url 'delete_insurance_document' document.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            class="px-4 py-2 bg-red-600 text-white text-base font-medium rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete() {
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function hideDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+}
+</script>
+{% endblock %}
